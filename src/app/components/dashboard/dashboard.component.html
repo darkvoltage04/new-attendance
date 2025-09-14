@@ -1,0 +1,111 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h1>Welcome back, {{ currentUser?.firstName }}!</h1>
+    <p class="dashboard-subtitle">Here's what's happening with your work today</p>
+  </div>
+
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading dashboard...</p>
+  </div>
+
+  <div *ngIf="!isLoading" class="dashboard-content">
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <mat-card class="action-card">
+        <mat-card-header>
+          <mat-card-title>Quick Actions</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="action-buttons">
+            <button mat-raised-button 
+                    color="primary" 
+                    (click)="clockIn()"
+                    [disabled]="!canClockIn()"
+                    class="action-button">
+              <mat-icon>login</mat-icon>
+              Clock In
+            </button>
+            <button mat-raised-button 
+                    color="accent" 
+                    (click)="clockOut()"
+                    [disabled]="!canClockOut()"
+                    class="action-button">
+              <mat-icon>logout</mat-icon>
+              Clock Out
+            </button>
+            <button mat-raised-button 
+                    color="primary" 
+                    (click)="navigateTo('/leave')"
+                    class="action-button">
+              <mat-icon>event_available</mat-icon>
+              Request Leave
+            </button>
+            <button mat-raised-button 
+                    color="primary" 
+                    (click)="navigateTo('/attendance')"
+                    class="action-button">
+              <mat-icon>history</mat-icon>
+              View History
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Dashboard Cards -->
+    <div class="dashboard-cards">
+      <mat-grid-list cols="2" rowHeight="200px" gutterSize="16px">
+        <mat-grid-tile *ngFor="let card of dashboardCards">
+          <mat-card class="dashboard-card" (click)="navigateTo(card.route || '')">
+            <mat-card-content>
+              <div class="card-content">
+                <div class="card-icon" [style.background-color]="card.color">
+                  <mat-icon>{{ card.icon }}</mat-icon>
+                </div>
+                <div class="card-info">
+                  <h3 class="card-title">{{ card.title }}</h3>
+                  <p class="card-value">{{ card.value }}</p>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </mat-grid-tile>
+      </mat-grid-list>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="recent-activity">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Recent Activity</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="activity-list">
+            <div class="activity-item" *ngIf="todayAttendance?.clockInTime">
+              <mat-icon class="activity-icon">login</mat-icon>
+              <div class="activity-details">
+                <p class="activity-title">Clocked In</p>
+                <p class="activity-time">{{ todayAttendance?.clockInTime | date:'short' }}</p>
+              </div>
+            </div>
+            <div class="activity-item" *ngIf="todayAttendance?.clockOutTime">
+              <mat-icon class="activity-icon">logout</mat-icon>
+              <div class="activity-details">
+                <p class="activity-title">Clocked Out</p>
+                <p class="activity-time">{{ todayAttendance?.clockOutTime | date:'short' }}</p>
+              </div>
+            </div>
+            <div class="activity-item" *ngIf="!todayAttendance">
+              <mat-icon class="activity-icon">schedule</mat-icon>
+              <div class="activity-details">
+                <p class="activity-title">No activity today</p>
+                <p class="activity-time">Click "Clock In" to start your day</p>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

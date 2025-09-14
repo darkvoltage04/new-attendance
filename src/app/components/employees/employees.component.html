@@ -1,0 +1,282 @@
+<div class="employees-container">
+  <div class="header">
+    <h1>Employee Management</h1>
+    <button mat-raised-button color="primary" (click)="addEmployee()" *ngIf="isHR()">
+      <mat-icon>add</mat-icon>
+      Add Employee
+    </button>
+  </div>
+
+  <!-- Employee Form -->
+  <mat-card class="employee-form" *ngIf="showEmployeeForm">
+    <mat-card-header>
+      <mat-card-title>{{ isEditing ? 'Edit Employee' : 'Add New Employee' }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="employeeForm" (ngSubmit)="saveEmployee()">
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Employee ID</mat-label>
+            <input matInput formControlName="employeeId" required>
+            <mat-error *ngIf="employeeForm.get('employeeId')?.hasError('required')">
+              Employee ID is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>First Name</mat-label>
+            <input matInput formControlName="firstName" required>
+            <mat-error *ngIf="employeeForm.get('firstName')?.hasError('required')">
+              First name is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Last Name</mat-label>
+            <input matInput formControlName="lastName" required>
+            <mat-error *ngIf="employeeForm.get('lastName')?.hasError('required')">
+              Last name is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" required>
+            <mat-error *ngIf="employeeForm.get('email')?.hasError('required')">
+              Email is required
+            </mat-error>
+            <mat-error *ngIf="employeeForm.get('email')?.hasError('email')">
+              Please enter a valid email
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Phone</mat-label>
+            <input matInput formControlName="phone" required>
+            <mat-error *ngIf="employeeForm.get('phone')?.hasError('required')">
+              Phone is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Hire Date</mat-label>
+            <input matInput [matDatepicker]="hirePicker" formControlName="hireDate" required>
+            <mat-datepicker-toggle matSuffix [for]="hirePicker"></mat-datepicker-toggle>
+            <mat-datepicker #hirePicker></mat-datepicker>
+            <mat-error *ngIf="employeeForm.get('hireDate')?.hasError('required')">
+              Hire date is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Department</mat-label>
+            <mat-select formControlName="department" required>
+              <mat-option value="IT">IT</mat-option>
+              <mat-option value="HR">HR</mat-option>
+              <mat-option value="Finance">Finance</mat-option>
+              <mat-option value="Operations">Operations</mat-option>
+              <mat-option value="Marketing">Marketing</mat-option>
+              <mat-option value="Sales">Sales</mat-option>
+            </mat-select>
+            <mat-error *ngIf="employeeForm.get('department')?.hasError('required')">
+              Department is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Position</mat-label>
+            <input matInput formControlName="position" required>
+            <mat-error *ngIf="employeeForm.get('position')?.hasError('required')">
+              Position is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Role</mat-label>
+            <mat-select formControlName="role" required>
+              <mat-option value="EMPLOYEE">Employee</mat-option>
+              <mat-option value="MANAGER">Manager</mat-option>
+              <mat-option value="HR">HR</mat-option>
+              <mat-option value="ADMIN">Admin</mat-option>
+            </mat-select>
+            <mat-error *ngIf="employeeForm.get('role')?.hasError('required')">
+              Role is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Manager</mat-label>
+            <mat-select formControlName="managerId">
+              <mat-option value="">No Manager</mat-option>
+              <mat-option *ngFor="let emp of getManagers()" 
+                          [value]="emp.id">
+                {{ getEmployeeName(emp) }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <div class="form-field checkbox-field">
+            <mat-checkbox formControlName="isActive">Active Employee</mat-checkbox>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="cancelForm()">Cancel</button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="employeeForm.invalid">
+            {{ isEditing ? 'Update' : 'Create' }} Employee
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Filters -->
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <form [formGroup]="filterForm">
+        <div class="filter-row">
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Search</mat-label>
+            <input matInput formControlName="search" placeholder="Search by name, ID, or email">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Department</mat-label>
+            <mat-select formControlName="department">
+              <mat-option value="">All Departments</mat-option>
+              <mat-option *ngFor="let dept of getDepartments()" [value]="dept">{{ dept }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Role</mat-label>
+            <mat-select formControlName="role">
+              <mat-option value="">All Roles</mat-option>
+              <mat-option *ngFor="let role of getRoles()" [value]="role">{{ role }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Status</mat-label>
+            <mat-select formControlName="status">
+              <mat-option value="">All Status</mat-option>
+              <mat-option value="active">Active</mat-option>
+              <mat-option value="inactive">Inactive</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Employees Table -->
+  <mat-card class="employees-table-card">
+    <mat-card-header>
+      <mat-card-title>Employees ({{ totalRecords }})</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="getPagedEmployees()" class="employees-table">
+          <ng-container matColumnDef="employeeId">
+            <th mat-header-cell *matHeaderCellDef>Employee ID</th>
+            <td mat-cell *matCellDef="let employee">{{ employee.employeeId }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let employee">
+              <div class="employee-name">
+                <div class="name">{{ getEmployeeName(employee) }}</div>
+                <div class="position">{{ employee.position }}</div>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>Email</th>
+            <td mat-cell *matCellDef="let employee">{{ employee.email }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="department">
+            <th mat-header-cell *matHeaderCellDef>Department</th>
+            <td mat-cell *matCellDef="let employee">{{ employee.department }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="position">
+            <th mat-header-cell *matHeaderCellDef>Position</th>
+            <td mat-cell *matCellDef="let employee">{{ employee.position }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="role">
+            <th mat-header-cell *matHeaderCellDef>Role</th>
+            <td mat-cell *matCellDef="let employee">
+              <mat-chip [color]="getRoleColor(employee.role)" selected>
+                <mat-icon matChipAvatar>{{ getRoleIcon(employee.role) }}</mat-icon>
+                {{ employee.role }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let employee">
+              <mat-chip [color]="getStatusColor(employee.isActive)" selected>
+                {{ getStatusText(employee.isActive) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let employee">
+              <button mat-icon-button [matMenuTriggerFor]="actionMenu" [matTooltip]="'Actions'">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #actionMenu="matMenu">
+                <button mat-menu-item (click)="viewEmployeeProfile(employee)">
+                  <mat-icon>visibility</mat-icon>
+                  <span>View Profile</span>
+                </button>
+                <button mat-menu-item (click)="editEmployee(employee)" *ngIf="canEditEmployee(employee)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Edit</span>
+                </button>
+                <button mat-menu-item (click)="toggleEmployeeStatus(employee)">
+                  <mat-icon>{{ employee.isActive ? 'block' : 'check_circle' }}</mat-icon>
+                  <span>{{ employee.isActive ? 'Deactivate' : 'Activate' }}</span>
+                </button>
+                <button mat-menu-item (click)="deleteEmployee(employee)" *ngIf="canDeleteEmployee(employee)" class="delete-action">
+                  <mat-icon>delete</mat-icon>
+                  <span>Delete</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        <mat-paginator [length]="totalRecords"
+                       [pageSize]="pageSize"
+                       [pageIndex]="pageIndex"
+                       [pageSizeOptions]="pageSizeOptions"
+                       (page)="onPageChange($event)"
+                       showFirstLastButtons>
+        </mat-paginator>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading Spinner -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+  </div>
+</div>

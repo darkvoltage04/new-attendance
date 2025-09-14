@@ -1,0 +1,321 @@
+.shifts-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  margin: 0;
+  color: #333;
+}
+
+.swap-request-form {
+  margin-bottom: 20px;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.form-field {
+  flex: 1;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.upcoming-shifts {
+  margin-bottom: 20px;
+}
+
+.shifts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.shift-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 16px;
+  background-color: #fafafa;
+  transition: all 0.3s ease;
+}
+
+.shift-card:hover {
+  background-color: #f0f0f0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.shift-date,
+.shift-time,
+.shift-duration {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.shift-date mat-icon,
+.shift-time mat-icon,
+.shift-duration mat-icon {
+  color: #666;
+  font-size: 1.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.shift-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.shifts-tabs {
+  margin-top: 20px;
+}
+
+.tab-content {
+  padding: 20px 0;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.shifts-table {
+  width: 100%;
+}
+
+.shifts-table th {
+  background-color: #f5f5f5;
+  font-weight: 600;
+  color: #333;
+}
+
+.shifts-table td {
+  padding: 12px 8px;
+}
+
+.shift-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.time-info {
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.reason-text {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.calendar-container {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
+/* Status Classes */
+.scheduled {
+  color: #2196f3;
+}
+
+.completed {
+  color: #4caf50;
+}
+
+.cancelled {
+  color: #f44336;
+}
+
+.unknown {
+  color: #9e9e9e;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .shifts-container {
+    padding: 16px;
+  }
+
+  .header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .shifts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+
+  .calendar-container {
+    padding: 10px;
+  }
+}
+
+/* Animation */
+.swap-request-form {
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Hover Effects */
+.shift-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+}
+
+/* Form Validation Styles */
+.mat-form-field.mat-form-field-invalid .mat-form-field-label {
+  color: #f44336;
+}
+
+.mat-form-field.mat-form-field-invalid .mat-form-field-ripple {
+  background-color: #f44336;
+}
+
+/* Button Styles */
+.mat-raised-button {
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.mat-icon-button {
+  border-radius: 50%;
+}
+
+/* Table Row Hover */
+.shifts-table tbody tr:hover {
+  background-color: #f5f5f5;
+}
+
+/* Chip Styles */
+.mat-chip {
+  border-radius: 16px;
+  font-weight: 500;
+}
+
+/* Tooltip Styles */
+.mat-tooltip {
+  font-size: 0.875rem;
+}
+
+/* Calendar Styles */
+.mat-calendar {
+  max-width: 400px;
+}
+
+/* Card Styles */
+.mat-card {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.mat-card-header {
+  padding-bottom: 16px;
+}
+
+.mat-card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Icon Styles */
+.mat-icon {
+  vertical-align: middle;
+}
+
+/* Spacing */
+.mb-16 {
+  margin-bottom: 16px;
+}
+
+.mt-16 {
+  margin-top: 16px;
+}
+
+.p-16 {
+  padding: 16px;
+}
+
+/* Flex Utilities */
+.flex {
+  display: flex;
+}
+
+.flex-column {
+  flex-direction: column;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.align-center {
+  align-items: center;
+}
+
+.gap-8 {
+  gap: 8px;
+}
+
+.gap-16 {
+  gap: 16px;
+}

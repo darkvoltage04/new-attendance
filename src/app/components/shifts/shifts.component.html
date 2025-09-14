@@ -1,0 +1,251 @@
+<div class="shifts-container">
+  <div class="header">
+    <h1>Shift Management</h1>
+    <button mat-raised-button color="primary" (click)="toggleSwapForm()" *ngIf="!showSwapForm">
+      <mat-icon>swap_horiz</mat-icon>
+      Request Shift Swap
+    </button>
+  </div>
+
+  <!-- Shift Swap Request Form -->
+  <mat-card class="swap-request-form" *ngIf="showSwapForm">
+    <mat-card-header>
+      <mat-card-title>Request Shift Swap</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="shiftSwapForm" (ngSubmit)="onSubmitShiftSwap()">
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Available Shifts</mat-label>
+            <mat-select formControlName="requestedShiftId" required>
+              <mat-option *ngFor="let shift of availableShifts" [value]="shift.id">
+                {{ shift.date ? formatDate(shift.date) : 'N/A' }} - {{ formatTime(shift.startTime) }} to {{ formatTime(shift.endTime) }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="shiftSwapForm.get('requestedShiftId')?.hasError('required')">
+              Please select a shift to swap with
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="form-field full-width">
+          <mat-label>Reason for Swap</mat-label>
+          <textarea matInput formControlName="reason" rows="4" placeholder="Please provide a detailed reason for the shift swap request..." required></textarea>
+          <mat-error *ngIf="shiftSwapForm.get('reason')?.hasError('required')">
+            Reason is required
+          </mat-error>
+          <mat-error *ngIf="shiftSwapForm.get('reason')?.hasError('minlength')">
+            Reason must be at least 10 characters long
+          </mat-error>
+        </mat-form-field>
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="toggleSwapForm()">Cancel</button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="shiftSwapForm.invalid">
+            Submit Request
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Upcoming Shifts Summary -->
+  <div class="upcoming-shifts" *ngIf="getUpcomingShifts().length > 0">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Upcoming Shifts</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="shifts-grid">
+          <div class="shift-card" *ngFor="let shift of getUpcomingShifts()">
+            <div class="shift-date">
+              <mat-icon>event</mat-icon>
+              <span>{{ shift.date ? formatDate(shift.date) : 'N/A' }}</span>
+            </div>
+            <div class="shift-time">
+              <mat-icon>access_time</mat-icon>
+              <span>{{ formatTime(shift.startTime) }} - {{ formatTime(shift.endTime) }}</span>
+            </div>
+            <div class="shift-duration">
+              <mat-icon>schedule</mat-icon>
+              <span>{{ getShiftDuration(shift.startTime, shift.endTime) }}</span>
+            </div>
+            <div class="shift-actions">
+              <button mat-icon-button [matTooltip]="'Request Swap'" 
+                      (click)="requestShiftSwap(shift)"
+                      *ngIf="canRequestSwap(shift)">
+                <mat-icon>swap_horiz</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Tabs for different views -->
+  <mat-tab-group [(selectedIndex)]="selectedTabIndex" class="shifts-tabs">
+    <!-- My Shifts Tab -->
+    <mat-tab label="My Shifts">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-content>
+            <div class="table-container">
+              <table mat-table [dataSource]="getPagedShifts()" class="shifts-table">
+                <ng-container matColumnDef="date">
+                  <th mat-header-cell *matHeaderCellDef>Date</th>
+                  <td mat-cell *matCellDef="let shift">{{ formatDate(shift.date) }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="startTime">
+                  <th mat-header-cell *matHeaderCellDef>Start Time</th>
+                  <td mat-cell *matCellDef="let shift">{{ formatTime(shift.startTime) }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="endTime">
+                  <th mat-header-cell *matHeaderCellDef>End Time</th>
+                  <td mat-cell *matCellDef="let shift">{{ formatTime(shift.endTime) }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="duration">
+                  <th mat-header-cell *matHeaderCellDef>Duration</th>
+                  <td mat-cell *matCellDef="let shift">{{ getShiftDuration(shift.startTime, shift.endTime) }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>Status</th>
+                  <td mat-cell *matCellDef="let shift">
+                    <mat-chip [color]="getStatusColor(shift.status)" selected>
+                      <mat-icon matChipAvatar>{{ getStatusIcon(shift.status) }}</mat-icon>
+                      {{ shift.status }}
+                    </mat-chip>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let shift">
+                    <button mat-icon-button [matTooltip]="'Request Swap'" 
+                            (click)="requestShiftSwap(shift)"
+                            *ngIf="canRequestSwap(shift)">
+                      <mat-icon>swap_horiz</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+              </table>
+
+              <mat-paginator [length]="totalRecords"
+                             [pageSize]="pageSize"
+                             [pageIndex]="pageIndex"
+                             [pageSizeOptions]="pageSizeOptions"
+                             (page)="onPageChange($event)"
+                             showFirstLastButtons>
+              </mat-paginator>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Shift Swap Requests Tab -->
+    <mat-tab label="Swap Requests">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-content>
+            <div class="table-container">
+              <table mat-table [dataSource]="shiftSwapRequests" class="shifts-table">
+                <ng-container matColumnDef="requester">
+                  <th mat-header-cell *matHeaderCellDef>Requester</th>
+                  <td mat-cell *matCellDef="let request">{{ request.requesterId }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="originalShift">
+                  <th mat-header-cell *matHeaderCellDef>Original Shift</th>
+                  <td mat-cell *matCellDef="let request">
+                    <div class="shift-info">
+                      <div>{{ formatDate(request.originalShift.date) }}</div>
+                      <div class="time-info">{{ formatTime(request.originalShift.startTime) }} - {{ formatTime(request.originalShift.endTime) }}</div>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="requestedShift">
+                  <th mat-header-cell *matHeaderCellDef>Requested Shift</th>
+                  <td mat-cell *matCellDef="let request">
+                    <div class="shift-info">
+                      <div>{{ formatDate(request.requestedShift.date) }}</div>
+                      <div class="time-info">{{ formatTime(request.requestedShift.startTime) }} - {{ formatTime(request.requestedShift.endTime) }}</div>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="reason">
+                  <th mat-header-cell *matHeaderCellDef>Reason</th>
+                  <td mat-cell *matCellDef="let request">
+                    <span class="reason-text">{{ request.reason }}</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>Status</th>
+                  <td mat-cell *matCellDef="let request">
+                    <mat-chip [color]="getStatusColor(request.status)" selected>
+                      <mat-icon matChipAvatar>{{ getStatusIcon(request.status) }}</mat-icon>
+                      {{ request.status }}
+                    </mat-chip>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let request">
+                    <button mat-icon-button color="primary" [matTooltip]="'Approve'"
+                            (click)="approveShiftSwap(request.id)"
+                            *ngIf="canApproveRejectSwap(request)">
+                      <mat-icon>check</mat-icon>
+                    </button>
+                    <button mat-icon-button color="warn" [matTooltip]="'Reject'"
+                            (click)="rejectShiftSwap(request.id, 'Rejected by manager')"
+                            *ngIf="canApproveRejectSwap(request)">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                    <button mat-icon-button [matTooltip]="'Cancel'"
+                            (click)="cancelShiftSwap(request.id)"
+                            *ngIf="canCancelSwap(request)">
+                      <mat-icon>cancel</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="swapDisplayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: swapDisplayedColumns;"></tr>
+              </table>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- All Shifts Tab (for Managers) -->
+    <mat-tab label="All Shifts" *ngIf="isManager()">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-content>
+            <div class="calendar-container">
+              <mat-calendar [(selected)]="selectedDate" (selectedChange)="onDateSelected($event)">
+              </mat-calendar>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <!-- Loading Spinner -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+  </div>
+</div>
